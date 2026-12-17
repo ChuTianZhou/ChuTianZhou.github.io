@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>周楚天 Chutian Zhou · Ph.D. Student @ Hunan University</title>
+    <meta name="description" content="Chutian Zhou (周楚天) — Ph.D. student at Hunan University, ISGroup. Research on multi-agent reinforcement learning, feature selection and granular computing." />
+    <meta name="theme-color" content="#05060f" />
+    <meta name="color-scheme" content="dark" />
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content="周楚天 Chutian Zhou" />
+    <meta property="og:description" content="Ph.D. student at Hunan University · Reinforcement Learning × Granular Computing × Feature Selection" />
+    <meta property="og:image" content="https://chutianzhou.github.io/images/zhouchutian.jpg" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%2305060f'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-family='Arial' font-weight='900' font-size='30' fill='url(%23g)'%3ECZ%3C/text%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet" />
+    <link rel="preload" as="image" href="/images/zhouchutian.jpg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Chutian Zhou",
+        "alternateName": "周楚天",
+        "birthDate": "2002-04-01",
+        "jobTitle": "Ph.D. Student",
+        "affiliation": { "@type": "CollegeOrUniversity", "name": "Hunan University" },
+        "alumniOf": [
+          { "@type": "CollegeOrUniversity", "name": "Hebei University of Science and Technology" },
+          { "@type": "CollegeOrUniversity", "name": "Hunan University" }
+        ],
+        "knowsAbout": ["Multi-agent reinforcement learning", "Feature selection", "Granular computing"],
+        "sameAs": ["https://github.com/ChuTianZhou"]
+      }
+    </script>
+  </head>
+  <body class="is-loading">
+    <!-- ============ PRELOADER ============ -->
+    <div id="loader" aria-hidden="true">
+      <div class="loader-grid"></div>
+      <div class="loader-inner">
+        <div class="loader-name" data-text="周楚天">周楚天</div>
+        <div class="loader-sub">INITIALIZING&nbsp;AGENTS</div>
+        <div class="loader-bar"><span></span></div>
+        <div class="loader-count"><span id="loader-num">000</span>%</div>
+      </div>
+      <div class="loader-curtain top"></div>
+      <div class="loader-curtain bottom"></div>
+    </div>
+
+    <!-- ============ FIXED LAYERS ============ -->
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="cursor" aria-hidden="true"><div class="cursor-ring"><span class="cursor-label"></span></div><div class="cursor-dot"></div></div>
+    <div class="scroll-progress" aria-hidden="true"></div>
+    <div class="toast" role="status" aria-live="polite"></div>
+
+    <!-- ============ NAV ============ -->
+    <header class="nav">
+      <a href="#hero" class="nav-logo magnetic" data-cursor="TOP" aria-label="Back to top">
+        <span class="logo-mark">CZ</span>
+        <span class="logo-text">Chutian<b>.</b>Zhou</span>
+      </a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#about" data-nav="about"><i>01</i>About</a>
+        <a href="#research" data-nav="research"><i>02</i>Research</a>
+        <a href="#journey" data-nav="journey"><i>03</i>Journey</a>
+        <a href="#publications" data-nav="publications"><i>04</i>Works</a>
+        <a href="#contact" data-nav="contact"><i>05</i>Contact</a>
+      </nav>
+      <a href="https://hnu-mingjiecai.github.io/" target="_blank" rel="noopener noreferrer" class="nav-cta magnetic" data-cursor="TEAM">ISGroup ↗</a>
+    </header>
+
+    <main>
+      <!-- ============ HERO ============ -->
+      <section id="hero" class="hero" data-section="hero">
+        <canvas id="particles" aria-hidden="true"></canvas>
+        <h1 class="sr-only">周楚天 Chutian Zhou</h1>
+        <div class="hero-top">
+          <span class="pill"><span class="pulse"></span>Ph.D. Student · Hunan University</span>
+          <span class="hero-coord mono">28.18°N 112.94°E · CHANGSHA</span>
+        </div>
+        <div class="hero-bottom">
+          <p class="hero-lead">
+            <span class="hero-cn">周楚天</span>
+            Teaching agents to decide <em>what matters</em> —<br />
+            <span class="typer mono" id="typer">reinforcement learning</span><span class="caret"></span>
+          </p>
+          <div class="hero-scroll mono">
+            <span>SCROLL</span>
+            <span class="hero-scroll-line"><i></i></span>
+          </div>
+        </div>
+        <p class="hero-hint mono">[ move · click · or type <kbd>z</kbd><kbd>c</kbd><kbd>t</kbd> ]</p>
+      </section>
+
+      <!-- ============ ABOUT ============ -->
+      <section id="about" class="about section" data-section="about">
+        <div class="section-label mono"><span>01</span> / ABOUT · 关于我</div>
+        <div class="about-grid">
+          <div class="card-stage">
+            <div class="holo-card" id="holo" data-cursor="TILT">
+              <div class="holo-inner">
+                <div class="holo-head mono">
+                  <span>ISGROUP · HNU</span>
+                  <span class="chip" aria-hidden="true"></span>
+                </div>
+                <div class="holo-photo">
+                  <img src="/images/zhouchutian.jpg" alt="周楚天 Chutian Zhou" width="1280" height="1280" />
+                </div>
+                <div class="holo-info">
+                  <div class="holo-name">周楚天 <small>CHUTIAN ZHOU</small></div>
+                  <dl class="holo-meta mono">
+                    <div><dt>ROLE</dt><dd>Ph.D. Student</dd></div>
+                    <div><dt>BORN</dt><dd>2002.04.01</dd></div>
+                    <div><dt>BASE</dt><dd>Changsha</dd></div>
+                  </dl>
+                </div>
+                <div class="holo-barcode" aria-hidden="true"></div>
+              </div>
+              <div class="holo-foil" aria-hidden="true"></div>
+              <div class="holo-glare" aria-hidden="true"></div>
+            </div>
+            <div class="card-shadow" aria-hidden="true"></div>
+          </div>
+
+          <div class="about-text">
+            <h2 class="display" data-split>Exploring <span class="grad">intelligent decisions</span><br />at Hunan University.</h2>
+            <p data-reveal>
+              <b>蔡明杰教授团队（ISGroup）成员</b>，湖南大学在读博士生。本科毕业于<b>河北科技大学</b>，硕士毕业于<b>湖南大学</b>。
+            </p>
+            <p data-reveal>
+              My research lives where <b>reinforcement learning</b> meets <b>granular computing</b>: building cooperative and hierarchical agents that learn
+              <em>which features matter</em> — globally, and even sample by sample.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ MARQUEE ============ -->
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <span>Multi-Agent RL</span><i>✦</i><span>Feature Selection</span><i>✦</i><span>Granular Computing</span><i>✦</i><span>Hierarchical PPO</span><i>✦</i><span>Sample-wise Selection</span><i>✦</i><span>Information Granules</span><i>✦</i>
+          <span>Multi-Agent RL</span><i>✦</i><span>Feature Selection</span><i>✦</i><span>Granular Computing</span><i>✦</i><span>Hierarchical PPO</span><i>✦</i><span>Sample-wise Selection</span><i>✦</i><span>Information Granules</span><i>✦</i>
+        </div>
+      </div>
+
+      <!-- ============ RESEARCH (horizontal pinned scroll) ============ -->
+      <section id="research" class="research" data-section="research">
+        <div class="research-sticky">
+          <div class="research-head">
+            <div class="section-label mono"><span>02</span> / RESEARCH · 研究方向</div>
+            <h2 class="display" data-scramble>Research Interests</h2>
+            <div class="research-counter mono"><span id="rc-cur">01</span> / 04</div>
+          </div>
+          <div class="research-track" id="research-track">
+            <article class="r-card" data-cursor="DRAG">
+              <div class="r-num">01</div>
+              <div class="r-visual v-agents" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b></b></div>
+              <h3>Multi-Agent Reinforcement Learning</h3>
+              <p>Cooperative agents that negotiate and share credit — each agent owns a slice of the decision, the team optimizes the whole.</p>
+              <ul class="tags mono"><li>MARL</li><li>Cooperation</li><li>Credit assignment</li></ul>
+            </article>
+            <article class="r-card" data-cursor="DRAG">
+              <div class="r-num">02</div>
+              <div class="r-visual v-select" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <h3>Feature Selection</h3>
+              <p>From elastic agent populations to sample-wise selectors: finding compact, informative feature subsets in high-dimensional data.</p>
+              <ul class="tags mono"><li>Elastic agents</li><li>Sample-wise</li><li>High-dim data</li></ul>
+            </article>
+            <article class="r-card" data-cursor="DRAG">
+              <div class="r-num">03</div>
+              <div class="r-visual v-granule" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+              <h3>Granular Computing</h3>
+              <p>Dependency-aware information granules that compress raw features into reusable, interpretable building blocks for learning.</p>
+              <ul class="tags mono"><li>Information granules</li><li>Conditional dependence</li><li>Interpretability</li></ul>
+            </article>
+            <article class="r-card" data-cursor="DRAG">
+              <div class="r-num">04</div>
+              <div class="r-visual v-tree" aria-hidden="true">
+                <svg viewBox="0 0 200 120"><path d="M100 14 L50 60 M100 14 L150 60 M50 60 L25 104 M50 60 L75 104 M150 60 L125 104 M150 60 L175 104" /><circle cx="100" cy="14" r="7" /><circle cx="50" cy="60" r="6" /><circle cx="150" cy="60" r="6" /><circle cx="25" cy="104" r="5" /><circle cx="75" cy="104" r="5" /><circle cx="125" cy="104" r="5" /><circle cx="175" cy="104" r="5" /></svg>
+              </div>
+              <h3>Hierarchical Policy Learning</h3>
+              <p>Hierarchical PPO experts that first pick granules, then the features inside them — decisions made at the right level of abstraction.</p>
+              <ul class="tags mono"><li>Hierarchical RL</li><li>PPO</li><li>Mixture of experts</li></ul>
+            </article>
+          </div>
+          <div class="research-bar"><span id="research-bar"></span></div>
+        </div>
+      </section>
+
+      <!-- ============ JOURNEY ============ -->
+      <section id="journey" class="journey section" data-section="journey">
+        <div class="section-label mono"><span>03</span> / JOURNEY · 求学之路</div>
+        <h2 class="display" data-scramble>The Journey</h2>
+        <div class="timeline" id="timeline">
+          <svg class="timeline-svg" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="tl-grad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#22d3ee" />
+                <stop offset="0.5" stop-color="#7c5cff" />
+                <stop offset="1" stop-color="#f472b6" />
+              </linearGradient>
+            </defs>
+            <path class="tl-base" />
+            <path class="tl-draw" stroke="url(#tl-grad)" />
+          </svg>
+          <ol class="tl-list">
+            <li class="tl-item" data-reveal>
+              <div class="tl-dot"></div>
+              <div class="tl-card">
+                <div class="tl-when mono">2002.04.01</div>
+                <h3>Hello, World.</h3>
+                <p class="tl-cn">出生 · 一个 agent 被初始化</p>
+                <p>Random seed fixed. Exploration phase begins.</p>
+              </div>
+            </li>
+            <li class="tl-item" data-reveal>
+              <div class="tl-dot"></div>
+              <div class="tl-card">
+                <div class="tl-when mono">UNDERGRADUATE · 本科</div>
+                <h3>Hebei University of Science and Technology</h3>
+                <p class="tl-cn">河北科技大学 · 石家庄</p>
+                <p>Built the foundations — mathematics, programming, and a growing curiosity for machine learning.</p>
+              </div>
+            </li>
+            <li class="tl-item" data-reveal>
+              <div class="tl-dot"></div>
+              <div class="tl-card">
+                <div class="tl-when mono">MASTER · 硕士</div>
+                <h3>Hunan University</h3>
+                <p class="tl-cn">湖南大学 · 长沙</p>
+                <p>Graduate training at Hunan University — and the first real steps into machine learning research.</p>
+              </div>
+            </li>
+            <li class="tl-item is-now" data-reveal>
+              <div class="tl-dot"><span></span></div>
+              <div class="tl-card">
+                <div class="tl-when mono">PH.D. · 博士 <span class="now-badge">IN PROGRESS</span></div>
+                <h3>Hunan University</h3>
+                <p class="tl-cn">湖南大学 · 博士在读</p>
+                <p>Pushing toward granular, hierarchical and sample-wise decision making with learning agents.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ============ PUBLICATIONS / WORKS ============ -->
+      <section id="publications" class="works section" data-section="publications">
+        <div class="section-label mono"><span>04</span> / SELECTED WORKS · 代表成果</div>
+        <h2 class="display" data-scramble>Publications &amp; Code</h2>
+
+        <article class="pub-card" data-reveal data-cursor="READ">
+          <div class="pub-border" aria-hidden="true"></div>
+          <div class="pub-body">
+            <div class="pub-meta mono">
+              <span class="badge">JOURNAL</span>
+              <span>Knowledge-Based Systems · Vol. 340 · 2026</span>
+            </div>
+            <h3 class="pub-title">Elastic agents in cooperative feature selection through multi-agent reinforcement learning</h3>
+            <p class="pub-authors">Mingjie Cai, <mark>Chutian Zhou</mark>, Chaoqun Huang*, Jiaxin Zhan, Hamido Fujita</p>
+            <div class="pub-actions">
+              <a class="btn magnetic" href="https://doi.org/10.1016/j.knosys.2026.115717" target="_blank" rel="noopener noreferrer">DOI ↗</a>
+              <a class="btn magnetic" href="https://github.com/ChuTianZhou/EACFS" target="_blank" rel="noopener noreferrer">Code ↗</a>
+              <button class="btn magnetic" type="button" id="copy-bib">Copy BibTeX</button>
+            </div>
+            <div class="pub-tag mono" aria-hidden="true">EACFS</div>
+          </div>
+        </article>
+
+        <div class="repo-grid">
+          <a class="repo" href="https://github.com/ChuTianZhou/GraAgent" target="_blank" rel="noopener noreferrer" data-reveal data-cursor="OPEN">
+            <div class="repo-top mono"><span class="lang"><i style="background:#3572A5"></i>Python</span><span>MIT</span></div>
+            <h3>GraFAgent</h3>
+            <p>Dependency-aware granular computing with hierarchical reinforcement learning for sample-wise feature selection.</p>
+            <div class="repo-foot mono"><span>github.com/ChuTianZhou/GraAgent</span><span class="arrow">→</span></div>
+            <span class="repo-spot" aria-hidden="true"></span>
+          </a>
+          <a class="repo" href="https://github.com/ChuTianZhou/EACFS" target="_blank" rel="noopener noreferrer" data-reveal data-cursor="OPEN">
+            <div class="repo-top mono"><span class="lang"><i style="background:#3572A5"></i>Python</span><span>KBS 2026</span></div>
+            <h3>EACFS</h3>
+            <p>Official implementation of Elastic Agents in Cooperative Feature Selection — agents, environment and models.</p>
+            <div class="repo-foot mono"><span>github.com/ChuTianZhou/EACFS</span><span class="arrow">→</span></div>
+            <span class="repo-spot" aria-hidden="true"></span>
+          </a>
+        </div>
+      </section>
+
+      <!-- ============ CONTACT ============ -->
+      <section id="contact" class="contact section" data-section="contact">
+        <div class="section-label mono"><span>05</span> / CONTACT · 联系</div>
+        <h2 class="contact-title" data-split>Let's build something <span class="grad">intelligent.</span></h2>
+        <div class="contact-grid">
+          <div class="terminal" data-reveal>
+            <div class="term-bar"><i></i><i></i><i></i><span class="mono">zct@hnu: ~</span></div>
+            <pre class="term-body mono" id="term" aria-label="Terminal introduction"></pre>
+          </div>
+          <div class="contact-links" data-reveal>
+            <a class="big-link magnetic" href="https://github.com/ChuTianZhou" target="_blank" rel="noopener noreferrer" data-cursor="GO">
+              <span>GitHub</span><span class="mono">@ChuTianZhou ↗</span>
+            </a>
+            <a class="big-link magnetic" href="https://hnu-mingjiecai.github.io/" target="_blank" rel="noopener noreferrer" data-cursor="GO">
+              <span>ISGroup</span><span class="mono">Team homepage ↗</span>
+            </a>
+            <a class="big-link magnetic" href="https://doi.org/10.1016/j.knosys.2026.115717" target="_blank" rel="noopener noreferrer" data-cursor="GO">
+              <span>Latest Paper</span><span class="mono">KBS 2026 ↗</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer mono">
+      <span>© 2026 Chutian Zhou · 周楚天</span>
+      <span>Hand-crafted with WebGL2 · Canvas · zero frameworks</span>
+      <a href="#hero" class="magnetic">Back to top ↑</a>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
