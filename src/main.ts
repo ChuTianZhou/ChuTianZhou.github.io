@@ -24,50 +24,8 @@ const toast = (msg: string) => {
 /* ---------------- WebGL background ---------------- */
 const shader = initShader($<HTMLCanvasElement>('#gl')!, reduced);
 
-/* ---------------- preloader ---------------- */
 const withTimeout = <T,>(p: Promise<T>, ms: number) =>
   Promise.race([p, new Promise<void>(r => setTimeout(r, ms))]);
-
-const assetsReady = Promise.all([
-  withTimeout(
-    Promise.all([
-      document.fonts.load('700 200px "Space Grotesk"'),
-      document.fonts.load('900 40px "Noto Sans SC"', '周楚天'),
-    ]).then(() => document.fonts.ready),
-    2800,
-  ),
-  withTimeout(
-    new Promise<void>(resolve => {
-      const img = new Image();
-      img.onload = img.onerror = () => resolve();
-      img.src = '/images/zhouchutian.jpg';
-    }),
-    2800,
-  ),
-]);
-
-const runLoader = () =>
-  new Promise<void>(resolve => {
-    const num = $('#loader-num')!;
-    const bar = $<HTMLElement>('.loader-bar span')!;
-    const minDuration = reduced ? 200 : 1500;
-    const t0 = performance.now();
-    let ready = false;
-    let shown = 0;
-    assetsReady.then(() => (ready = true));
-    const tick = (now: number) => {
-      const timeP = clamp((now - t0) / minDuration);
-      // creep to 90% while waiting, finish once assets are ready
-      const target = ready ? timeP : Math.min(timeP, 0.9);
-      shown = lerp(shown, target, 0.12);
-      if (ready && timeP >= 1 && shown > 0.995) shown = 1;
-      num.textContent = String(Math.round(shown * 100)).padStart(3, '0');
-      bar.style.setProperty('--p', shown.toFixed(3));
-      if (shown >= 1) resolve();
-      else requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  });
 
 /* ---------------- custom cursor ---------------- */
 const initCursor = () => {
@@ -550,16 +508,12 @@ const boot = async () => {
     }),
   );
 
-  await runLoader();
-  await assetsReady;
+  await withTimeout(document.fonts.load('700 200px "Space Grotesk"'), 500);
 
   const particles = initParticles($<HTMLCanvasElement>('#particles')!, $('#hero')!, reduced);
-  document.body.classList.remove('is-loading');
-  document.body.classList.add('loaded');
   particles.start();
   shader?.pulse();
   initTyper();
-  setTimeout(() => document.body.classList.add('done'), 1400);
 
   // easter egg: type "zct"
   let buffer = '';

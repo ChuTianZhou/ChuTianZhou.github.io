@@ -56,10 +56,6 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-body.is-loading {
-  overflow: hidden;
-}
-
 ::selection {
   background: var(--a1);
   color: #fff;
@@ -111,139 +107,6 @@ img {
   outline: 2px solid var(--a2);
   outline-offset: 4px;
   border-radius: 6px;
-}
-
-/* ================= PRELOADER ================= */
-#loader {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: grid;
-  place-items: center;
-  pointer-events: all;
-}
-
-.loader-grid,
-.loader-inner {
-  transition: opacity 0.5s ease, transform 0.8s var(--ease);
-}
-
-.loader-grid {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(rgba(124, 92, 255, 0.08) 1px, transparent 1px) 0 0 / 48px 48px,
-    linear-gradient(90deg, rgba(124, 92, 255, 0.08) 1px, transparent 1px) 0 0 / 48px 48px;
-  mask-image: radial-gradient(circle at center, #000 0%, transparent 70%);
-  z-index: 2;
-}
-
-.loader-curtain {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 50.5%;
-  background: var(--bg);
-  z-index: 1;
-  transition: transform 1.1s var(--ease-io);
-}
-.loader-curtain.top {
-  top: 0;
-}
-.loader-curtain.bottom {
-  bottom: 0;
-}
-
-.loader-inner {
-  position: relative;
-  z-index: 3;
-  text-align: center;
-  width: min(420px, 80vw);
-}
-
-.loader-name {
-  position: relative;
-  font-family: var(--cn);
-  font-weight: 900;
-  font-size: clamp(56px, 12vw, 112px);
-  letter-spacing: 0.08em;
-  line-height: 1;
-}
-
-.loader-name::before,
-.loader-name::after {
-  content: attr(data-text);
-  position: absolute;
-  inset: 0;
-  mix-blend-mode: screen;
-}
-.loader-name::before {
-  color: var(--a2);
-  animation: glitch 1.6s infinite steps(1);
-}
-.loader-name::after {
-  color: var(--a3);
-  animation: glitch 1.6s infinite steps(1) reverse;
-}
-
-@keyframes glitch {
-  0%, 100% { transform: translate(0); clip-path: inset(0 0 0 0); opacity: 0; }
-  10% { transform: translate(-4px, 2px); clip-path: inset(10% 0 70% 0); opacity: 0.9; }
-  20% { transform: translate(4px, -2px); clip-path: inset(60% 0 10% 0); opacity: 0.9; }
-  30% { transform: translate(0); opacity: 0; }
-  55% { transform: translate(3px, 1px); clip-path: inset(40% 0 40% 0); opacity: 0.8; }
-  60% { opacity: 0; }
-}
-
-.loader-sub {
-  margin-top: 18px;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.5em;
-  color: var(--muted);
-}
-
-.loader-bar {
-  margin: 22px auto 10px;
-  height: 2px;
-  background: var(--line);
-  overflow: hidden;
-  border-radius: 2px;
-}
-.loader-bar span {
-  display: block;
-  height: 100%;
-  width: 100%;
-  background: var(--grad);
-  transform-origin: left;
-  transform: scaleX(var(--p, 0));
-  box-shadow: 0 0 18px var(--a1);
-}
-
-.loader-count {
-  font-family: var(--mono);
-  font-size: 13px;
-  color: var(--muted);
-}
-
-body.loaded #loader {
-  pointer-events: none;
-}
-body.loaded .loader-inner {
-  opacity: 0;
-  transform: translateY(-30px) scale(0.96);
-}
-body.loaded .loader-grid {
-  opacity: 0;
-}
-body.loaded .loader-curtain.top {
-  transform: translateY(-101%);
-}
-body.loaded .loader-curtain.bottom {
-  transform: translateY(101%);
-}
-body.done #loader {
-  display: none;
 }
 
 /* ================= FIXED LAYERS ================= */
@@ -438,9 +301,6 @@ body.done #loader {
   border-bottom: 1px solid var(--line);
 }
 .nav.hidden {
-  transform: translateY(-110%);
-}
-body:not(.loaded) .nav {
   transform: translateY(-110%);
 }
 
@@ -767,21 +627,26 @@ kbd {
 }
 
 /* hero intro */
-.hero-top,
-.hero-bottom,
+.hero-top {
+  animation: hero-fade-down 0.8s var(--ease) both;
+}
+.hero-bottom {
+  animation: hero-fade-up 0.8s var(--ease) 0.1s both;
+}
 .hero-hint {
-  opacity: 0;
-  transition: opacity 1.2s var(--ease) 0.9s, transform 1.2s var(--ease) 0.9s;
+  animation: hero-fade-in 0.8s var(--ease) 0.2s both;
 }
-.hero-top { transform: translateY(-20px); }
-.hero-bottom { transform: translateY(30px); }
-body.loaded .hero-top,
-body.loaded .hero-bottom {
-  opacity: 1;
-  transform: none;
+@keyframes hero-fade-down {
+  from { opacity: 0; transform: translateY(-16px); }
+  to { opacity: 1; transform: none; }
 }
-body.loaded .hero-hint {
-  opacity: 1;
+@keyframes hero-fade-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes hero-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* ================= ABOUT ================= */
