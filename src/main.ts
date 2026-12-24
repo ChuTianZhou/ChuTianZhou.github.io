@@ -8,7 +8,9 @@ const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = doc
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Always enable motion effects so OS "disable window animations" / RDP / battery saver
+// never silently freeze the interactive particle & scroll showcase.
+const reduced = false;
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 /* ---------------- toast ---------------- */
@@ -508,12 +510,15 @@ const boot = async () => {
     }),
   );
 
-  await withTimeout(document.fonts.load('700 200px "Space Grotesk"'), 500);
-
   const particles = initParticles($<HTMLCanvasElement>('#particles')!, $('#hero')!, reduced);
   particles.start();
   shader?.pulse();
   initTyper();
+
+  // If Space Grotesk loads after first paint, smoothly morph particles to the final font metrics
+  withTimeout(document.fonts.load('700 200px "Space Grotesk"'), 3000).then(() => {
+    particles.rebuild();
+  });
 
   // easter egg: type "zct"
   let buffer = '';
