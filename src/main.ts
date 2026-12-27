@@ -1,6 +1,8 @@
 import './style.css';
 import { initShader } from './shader';
 import { initParticles } from './particles';
+import { BIB, CONTACT, I18N, getInitialLang, saveLang, type Lang } from './i18n';
+import { initInteractiveTerminal } from './terminal';
 
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel);
 const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) =>
@@ -13,6 +15,8 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const reduced = false;
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
+let currentLang: Lang = getInitialLang();
+
 /* ---------------- toast ---------------- */
 const toastEl = $('.toast')!;
 let toastTimer = 0;
@@ -20,7 +24,7 @@ const toast = (msg: string) => {
   toastEl.textContent = msg;
   toastEl.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => toastEl.classList.remove('show'), 2200);
+  toastTimer = window.setTimeout(() => toastEl.classList.remove('show'), 2400);
 };
 
 /* ---------------- WebGL background ---------------- */
@@ -51,9 +55,10 @@ const initCursor = () => {
   window.addEventListener('pointerdown', () => cursor.classList.add('is-down'));
   window.addEventListener('pointerup', () => cursor.classList.remove('is-down'));
   document.addEventListener('pointerover', e => {
-    const target = (e.target as HTMLElement).closest<HTMLElement>('a, button, [data-cursor]');
-    const text = target?.dataset.cursor ?? '';
-    cursor.classList.toggle('is-hover', !!target);
+    const target = (e.target as HTMLElement).closest<HTMLElement>('a, button, input, [data-cursor]');
+    const isSubtle = !target || target.tagName === 'INPUT' || target.matches('.lang-btn, .term-chips button');
+    const text = isSubtle ? '' : target?.dataset.cursor ?? '';
+    cursor.classList.toggle('is-hover', !isSubtle);
     cursor.classList.toggle('is-label', !!text);
     label.textContent = text;
   });
@@ -78,7 +83,7 @@ const initCursor = () => {
 const initMagnetic = () => {
   if (!finePointer || reduced) return;
   $$('.magnetic').forEach(el => {
-    const strength = el.classList.contains('big-link') ? 0.12 : 0.35;
+    const strength = el.classList.contains('big-link') ? 0.08 : 0.32;
     el.addEventListener('pointermove', e => {
       const r = el.getBoundingClientRect();
       const x = (e.clientX - (r.left + r.width / 2)) * strength;
@@ -99,7 +104,10 @@ const splitText = (root: HTMLElement) => {
   const walk = (node: Node, gradient: boolean) => {
     Array.from(node.childNodes).forEach(child => {
       if (child.nodeType === Node.TEXT_NODE) {
-        const parts = (child.textContent ?? '').split(/(\s+)/);
+        const text = child.textContent ?? '';
+        // Split English by words, CJK by characters so Chinese headlines animate crisply too
+        const hasCJK = /[\u4e00-\u9fff]/.test(text);
+        const parts = hasCJK ? Array.from(text) : text.split(/(\s+)/);
         const frag = document.createDocumentFragment();
         parts.forEach(part => {
           if (!part) return;
@@ -129,16 +137,20 @@ const splitText = (root: HTMLElement) => {
 
 /* ---------------- scramble text ---------------- */
 const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+<>/\\=';
-const scramble = (el: HTMLElement) => {
-  const final = el.dataset.final ?? el.textContent ?? '';
+const scrambleTokens = new WeakMap<HTMLElement, number>();
+const scramble = (el: HTMLElement, targetText?: string) => {
+  const final = targetText ?? el.dataset.final ?? el.textContent ?? '';
   el.dataset.final = final;
+  const runId = (scrambleTokens.get(el) ?? 0) + 1;
+  scrambleTokens.set(el, runId);
   const queue = Array.from(final).map(ch => ({
     ch,
-    start: Math.floor(Math.random() * 18),
-    end: 18 + Math.floor(Math.random() * 26),
+    start: Math.floor(Math.random() * 14),
+    end: 14 + Math.floor(Math.random() * 20),
   }));
   let frame = 0;
   const tick = () => {
+    if (scrambleTokens.get(el) !== runId) return;
     let done = 0;
     el.textContent = queue
       .map(q => {
@@ -158,7 +170,9 @@ const scramble = (el: HTMLElement) => {
 
 /* ---------------- reveal on scroll ---------------- */
 const initReveal = () => {
-  $$('[data-split]').forEach(splitText);
+  $$('[data-split]').forEach(el => {
+    if (!el.querySelector('.word')) splitText(el);
+  });
 
   const io = new IntersectionObserver(
     entries => {
@@ -175,7 +189,9 @@ const initReveal = () => {
 
   // stagger siblings
   $$('[data-reveal]').forEach(el => {
-    const siblings = el.parentElement ? Array.from(el.parentElement.children).filter(c => c.hasAttribute('data-reveal')) : [];
+    const siblings = el.parentElement
+      ? Array.from(el.parentElement.children).filter(c => c.hasAttribute('data-reveal'))
+      : [];
     el.style.setProperty('--d', `${siblings.indexOf(el) * 110}ms`);
     io.observe(el);
   });
@@ -183,21 +199,16 @@ const initReveal = () => {
 };
 
 /* ---------------- typewriter ---------------- */
-const initTyper = () => {
+const createTyper = () => {
   const el = $('#typer');
-  if (!el) return;
-  const words = [
-    'reinforcement learning',
-    'multi-agent cooperation',
-    'granular computing',
-    'feature selection',
-    'hierarchical policies',
-  ];
-  if (reduced) return;
+  let words = I18N[currentLang].hero.typerWords;
+  let timer = 0;
   let w = 0;
   let c = words[0].length;
   let deleting = true;
+
   const tick = () => {
+    if (!el) return;
     let delay: number;
     if (deleting) {
       c--;
@@ -205,20 +216,41 @@ const initTyper = () => {
       if (c <= 0) {
         deleting = false;
         w = (w + 1) % words.length;
-        delay = 320;
+        delay = 300;
       }
     } else {
       c++;
-      delay = 70 + Math.random() * 40;
+      delay = 68 + Math.random() * 38;
       if (c >= words[w].length) {
         deleting = true;
         delay = 2200;
       }
     }
     el.textContent = words[w].slice(0, Math.max(0, c));
-    setTimeout(tick, delay);
+    timer = window.setTimeout(tick, delay);
   };
-  setTimeout(tick, 2600);
+
+  return {
+    start: () => {
+      if (!el || reduced) return;
+      el.textContent = words[0];
+      c = words[0].length;
+      w = 0;
+      deleting = true;
+      clearTimeout(timer);
+      timer = window.setTimeout(tick, 2200);
+    },
+    setWords: (next: string[]) => {
+      words = next;
+      if (!el) return;
+      clearTimeout(timer);
+      w = 0;
+      c = words[0].length;
+      deleting = true;
+      el.textContent = words[0];
+      if (!reduced) timer = window.setTimeout(tick, 1800);
+    },
+  };
 };
 
 /* ---------------- holographic card ---------------- */
@@ -242,7 +274,6 @@ const initHolo = () => {
     set(0.5, 0.5, 0);
   });
 
-  // device tilt on phones (where permitted without a prompt)
   if (!finePointer && 'DeviceOrientationEvent' in window) {
     window.addEventListener(
       'deviceorientation',
@@ -300,7 +331,6 @@ const initScrollScenes = () => {
   let dotYs: number[] = [];
 
   const layout = () => {
-    // horizontal research rail
     horizontal = window.innerWidth > 1000 && !reduced;
     if (horizontal) {
       maxX = Math.max(0, track.scrollWidth - window.innerWidth);
@@ -310,7 +340,6 @@ const initScrollScenes = () => {
       track.style.transform = '';
     }
 
-    // timeline wavy path through every dot
     const tr = timeline.getBoundingClientRect();
     const W = tr.width;
     const H = tr.height;
@@ -359,7 +388,6 @@ const initScrollScenes = () => {
       rCur.textContent = String(Math.min(4, Math.floor(p * 3.999) + 1)).padStart(2, '0');
     }
 
-    // timeline drawing
     const tr = timeline.getBoundingClientRect();
     const reach = window.innerHeight * 0.62 - tr.top;
     const p = clamp(reach / tr.height);
@@ -386,11 +414,9 @@ const initScrollScenes = () => {
     rt = window.setTimeout(layout, 150);
   });
   layout();
-  // re-layout once fonts/images settle
   document.fonts.ready.then(layout);
   window.addEventListener('load', layout);
 
-  // active nav link
   const links = $$<HTMLAnchorElement>('[data-nav]');
   const io = new IntersectionObserver(
     entries => {
@@ -403,72 +429,11 @@ const initScrollScenes = () => {
     { rootMargin: '-45% 0px -50% 0px' },
   );
   $$('main > section').forEach(s => io.observe(s));
+
+  return { relayout: layout };
 };
 
-/* ---------------- terminal ---------------- */
-type Line = { t: string; cls?: string; typed?: boolean };
-const TERM: Line[] = [
-  { t: '$ whoami', cls: 'p', typed: true },
-  { t: 'chutian_zhou   # 周楚天', cls: '' },
-  { t: '$ cat profile.json', cls: 'p', typed: true },
-  { t: '{', cls: '' },
-  { t: '  "born":      "2002-04-01",', cls: 's' },
-  { t: '  "bachelor":  "Hebei Univ. of Science & Technology",', cls: 's' },
-  { t: '  "master":    "Hunan University",', cls: 's' },
-  { t: '  "phd":       "Hunan University  (in progress)",', cls: 's' },
-  { t: '  "group":     "ISGroup @ HNU",', cls: 's' },
-  { t: '  "interests": ["MARL", "feature selection", "granular computing"]', cls: 'k' },
-  { t: '}', cls: '' },
-  { t: '$ python train.py --agent zct --objective impact', cls: 'p', typed: true },
-  { t: '[PPO] update 128 · reward ↑ · curiosity: unbounded', cls: 'c' },
-];
-
-const initTerminal = () => {
-  const el = $('#term');
-  if (!el) return;
-  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const render = (lines: string[], cursor: boolean) => {
-    el.innerHTML = lines.join('\n') + (cursor ? '<span class="cur"></span>' : '');
-  };
-  const play = async () => {
-    const done: string[] = [];
-    const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
-    for (const line of TERM) {
-      if (line.typed && !reduced) {
-        for (let i = 1; i <= line.t.length; i++) {
-          render([...done, `<span class="${line.cls}">${esc(line.t.slice(0, i))}</span>`], true);
-          await sleep(28 + Math.random() * 40);
-        }
-        await sleep(250);
-      }
-      done.push(`<span class="${line.cls ?? ''}">${esc(line.t)}</span>`);
-      render(done, true);
-      if (!reduced) await sleep(line.typed ? 120 : 60);
-    }
-    done.push('<span class="p">$ </span>');
-    render(done, true);
-  };
-  const io = new IntersectionObserver(entries => {
-    if (entries[0].isIntersecting) {
-      io.disconnect();
-      play();
-    }
-  }, { threshold: 0.35 });
-  io.observe(el);
-};
-
-/* ---------------- BibTeX ---------------- */
-const BIB = `@article{cai2026elastic,
-  title={Elastic Agents in Cooperative Feature Selection through Multi-Agent Reinforcement Learning},
-  author={Cai, Mingjie and Zhou, Chutian and Huang, Chaoqun and Zhan, Jiaxin and Fujita, Hamido},
-  journal={Knowledge-Based Systems},
-  volume={340},
-  pages={115717},
-  year={2026},
-  publisher={Elsevier},
-  doi={10.1016/j.knosys.2026.115717}
-}`;
-
+/* ---------------- clipboard ---------------- */
 const copyText = async (text: string) => {
   try {
     await navigator.clipboard.writeText(text);
@@ -484,60 +449,214 @@ const copyText = async (text: string) => {
   }
 };
 
+/* ---------------- i18n applicator ---------------- */
+const getPath = (obj: unknown, key: string): string | undefined => {
+  let cur: unknown = obj;
+  for (const part of key.split('.')) {
+    if (cur && typeof cur === 'object' && part in cur) {
+      cur = (cur as Record<string, unknown>)[part];
+    } else {
+      return undefined;
+    }
+  }
+  return typeof cur === 'string' ? cur : undefined;
+};
+
 /* ---------------- boot ---------------- */
-const boot = async () => {
+const boot = () => {
+  // Hydrate anti-scraper email & WeChat displays before reveal
+  $$('.email-text').forEach(el => (el.textContent = CONTACT.email));
+  $$<HTMLAnchorElement>('.email-mailto').forEach(a => (a.href = `mailto:${CONTACT.email}`));
+  $$('.wechat-text').forEach(el => (el.textContent = CONTACT.wechat));
+
+  const typer = createTyper();
+  const scrollScene = initScrollScenes();
+
+  const applyLang = (lang: Lang, announce = false) => {
+    currentLang = lang;
+    saveLang(lang);
+    const dict = I18N[lang];
+    document.title = dict.title;
+    document.documentElement.lang = dict.htmlLang;
+
+    const sw = $('.lang-switch');
+    if (sw) sw.setAttribute('data-lang', lang);
+    $$<HTMLButtonElement>('[data-set-lang]').forEach(btn => {
+      const active = btn.dataset.setLang === lang;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+
+    $$('[data-i18n]').forEach(el => {
+      const val = getPath(dict, el.getAttribute('data-i18n')!);
+      if (val == null) return;
+      if (el.hasAttribute('data-scramble')) {
+        el.dataset.final = val;
+        if (announce && el.classList.contains('in')) scramble(el, val);
+        else el.textContent = val;
+      } else {
+        el.textContent = val;
+      }
+    });
+
+    $$('[data-i18n-html]').forEach(el => {
+      const val = getPath(dict, el.getAttribute('data-i18n-html')!);
+      if (val == null) return;
+      el.innerHTML = val;
+      if (el.hasAttribute('data-split')) {
+        splitText(el);
+      }
+    });
+
+    // Marquee terms
+    const marqueeTrack = $('#marquee-track');
+    if (marqueeTrack) {
+      const onePass = dict.marquee.map(t => `<span>${t}</span><i>✦</i>`).join('');
+      marqueeTrack.innerHTML = onePass + onePass;
+    }
+
+    // Research cards
+    $$('[data-rcard]').forEach(card => {
+      const idx = Number(card.dataset.rcard);
+      const data = dict.research.cards[idx];
+      if (!data) return;
+      const h3 = $('h3', card);
+      const p = $('p', card);
+      const ul = $('ul.tags', card);
+      if (h3) h3.textContent = data.title;
+      if (p) p.textContent = data.desc;
+      if (ul) ul.innerHTML = data.tags.map(t => `<li>${t}</li>`).join('');
+    });
+
+    // Journey items
+    $$('[data-jitem]').forEach(item => {
+      const idx = Number(item.dataset.jitem);
+      const data = dict.journey.items[idx];
+      if (!data) return;
+      const when = $('.tl-when', item);
+      const h3 = $('h3', item);
+      const sub = $('.tl-cn', item);
+      const desc = $('.tl-desc', item);
+      if (when) {
+        when.innerHTML = data.badge
+          ? `<span class="tl-when-txt">${data.when}</span> <span class="now-badge">${data.badge}</span>`
+          : data.when;
+      }
+      if (h3) h3.textContent = data.title;
+      if (sub) sub.textContent = data.sub;
+      if (desc) desc.textContent = data.desc;
+    });
+
+    const termInput = $<HTMLInputElement>('#term-input');
+    if (termInput) termInput.placeholder = dict.contact.termPlaceholder;
+
+    typer.setWords(dict.hero.typerWords);
+    requestAnimationFrame(() => scrollScene.relayout());
+    if (announce) toast(dict.toast.langSwitched);
+  };
+
+  // Apply initial language before reveal initializes splits
+  applyLang(currentLang, false);
+
   initReveal();
   initCursor();
   initMagnetic();
   initHolo();
   initSpotlights();
-  initScrollScenes();
-  initTerminal();
 
-  $('#copy-bib')?.addEventListener('click', async () => {
-    await copyText(BIB);
-    toast('BibTeX copied to clipboard');
+  // Language switcher buttons
+  $$<HTMLButtonElement>('[data-set-lang]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.setLang as Lang;
+      if (target && target !== currentLang) applyLang(target, true);
+    });
   });
 
-  // smooth anchor scrolling that respects the fixed nav
+  // Copy actions (BibTeX, Email, WeChat)
+  $('#copy-bib')?.addEventListener('click', async () => {
+    await copyText(BIB);
+    toast(I18N[currentLang].toast.bib);
+  });
+
+  $$('[data-copy-email]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      await copyText(CONTACT.email);
+      toast(I18N[currentLang].toast.email);
+    });
+  });
+
+  $$('[data-copy-wechat]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      await copyText(CONTACT.wechat);
+      toast(I18N[currentLang].toast.wechat);
+    });
+  });
+
+  // Smooth anchor scrolling
   $$<HTMLAnchorElement>('a[href^="#"]').forEach(a =>
     a.addEventListener('click', e => {
-      const id = a.getAttribute('href')!.slice(1);
+      const href = a.getAttribute('href');
+      if (!href || href === '#') return;
+      const id = href.slice(1);
       const target = document.getElementById(id);
       if (!target) return;
       e.preventDefault();
-      window.scrollTo({ top: id === 'hero' ? 0 : target.offsetTop, behavior: reduced ? 'auto' : 'smooth' });
+      window.scrollTo({ top: id === 'hero' ? 0 : target.offsetTop, behavior: 'smooth' });
     }),
   );
 
+  // Particles
   const particles = initParticles($<HTMLCanvasElement>('#particles')!, $('#hero')!, reduced);
   particles.start();
   shader?.pulse();
-  initTyper();
+  typer.start();
 
-  // If Space Grotesk loads after first paint, smoothly morph particles to the final font metrics
   withTimeout(document.fonts.load('700 200px "Space Grotesk"'), 3000).then(() => {
     particles.rebuild();
   });
 
-  // easter egg: type "zct"
-  let buffer = '';
+  // Rainbow easter egg
   let rainbow = false;
+  const toggleRainbow = () => {
+    rainbow = !rainbow;
+    document.body.classList.toggle('rainbow', rainbow);
+    particles.setRainbow(rainbow);
+    particles.explode(undefined, undefined, 1.2);
+    shader?.pulse();
+    toast(rainbow ? I18N[currentLang].toast.rainbowOn : I18N[currentLang].toast.rainbowOff);
+  };
+
+  // Interactive terminal
+  const termContainer = $('#terminal');
+  const termOutput = $('#term-output');
+  const termInput = $<HTMLInputElement>('#term-input');
+  const termChips = $('#term-chips');
+  if (termContainer && termOutput && termInput && termChips) {
+    initInteractiveTerminal({
+      container: termContainer,
+      output: termOutput,
+      input: termInput,
+      chips: termChips,
+      getLang: () => currentLang,
+      setLang: lang => applyLang(lang, true),
+      copyText,
+      toast,
+      toggleRainbow,
+    });
+  }
+
+  // Easter egg keyboard trigger: type "zct" anywhere outside inputs
+  let buffer = '';
   window.addEventListener('keydown', e => {
     if ((e.target as HTMLElement).closest('input, textarea')) return;
     buffer = (buffer + e.key.toLowerCase()).slice(-3);
     if (buffer === 'zct') {
-      rainbow = !rainbow;
-      document.body.classList.toggle('rainbow', rainbow);
-      particles.setRainbow(rainbow);
-      particles.explode(undefined, undefined, 1.2);
-      shader?.pulse();
-      toast(rainbow ? 'Rainbow mode: ON · 彩蛋已开启' : 'Rainbow mode: OFF');
+      toggleRainbow();
     }
   });
 
   console.log(
-    '%c周楚天 · Chutian Zhou %c Ph.D. @ Hunan University ',
+    '%c周楚天 · Chutian Zhou %c Ph.D. @ School of Mathematics, HNU ',
     'background:linear-gradient(90deg,#22d3ee,#7c5cff,#f472b6);color:#fff;padding:6px 10px;border-radius:6px 0 0 6px;font-weight:700',
     'background:#0b0d1d;color:#e8ecff;padding:6px 10px;border-radius:0 6px 6px 0',
   );
